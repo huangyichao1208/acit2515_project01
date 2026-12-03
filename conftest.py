@@ -1,6 +1,12 @@
 """Shared fixtures for required system checks."""
 
-from types import SimpleNamespace
+from types import SimpleNamespace 
+# SimpleNamespace 是 Python 标准库 types 中的一个 class，用于快速
+# 创建带有 attributes 的对象，而不需要自己定义 class。
+# from types import SimpleNamespace
+# obj = SimpleNamespace(free=40, total=100)
+# print(obj.free)   # 40
+# print(obj.total)  # 100
 
 import checks
 import pytest

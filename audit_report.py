@@ -19,7 +19,7 @@ class AuditReport:
     def __str__ (self):
         status = "PASS" if self.passed else "FAIL"
         results_text = "\n\n".join(str(result) for result in self.results)
-
+        # \n\n: create an empty line between two text lines
         return (
             f"System Auditor\n"
             f"Audit ID: {self.audit_id}\n"
