@@ -8,6 +8,15 @@ from system_auditor_server import create_app
 
 # TODO: Create app(fake_system), client(app), and definition fixtures here.
 # Use the music library server tests as a model.
+@pytest.fixture
+def app (fake_system):
+    app = create_app ()
+    app.config ["TESTING"] = True
+    return app
+
+@pytest.fixture
+def client (app):
+    return app.test_client()
 
 
 def test_status(client):
@@ -15,8 +24,29 @@ def test_status(client):
     # TODO: Arrange the status request.
     # TODO: Act by sending the request with the Flask test client.
     # TODO: Assert the status code and complete JSON response.
-    pytest.fail("Complete this test.")
+    url = "/api/status"
+    response = client.get (url)
 
+    assert response.status_code == 200
+    assert response.json == {"status": "online"}
+    # pytest.fail("Complete this test.")
+#####
+# status()
+#     ↓
+# {"status": "online"}    Python Dictionary
+#     ↓
+# Flask 
+#     ↓
+# HTTP Response
+#     ├── status_code: 200
+#     └── body: {"status": "online"}   JSON
+#     ↓
+# client.get(url)
+#     ↓
+# response
+#     ├── response.status_code → 200
+#     └── response.json → {"status": "online"}
+#####
 
 def test_audit_passed(client, definition):
     """A passing audit returns 200 and the complete expected report."""
