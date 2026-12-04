@@ -95,6 +95,8 @@ def main():
 
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(output, f, indent=4)
+    
+    print(f"Results written to {output_path}")
 
 if __name__ == "__main__":
     main()
