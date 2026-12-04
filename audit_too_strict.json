@@ -1,0 +1,11 @@
+{
+    "audit_id": "strict-audit",
+    "audit_description": "Test strict memory requirements.",
+    "checks": [
+        {
+            "type": "memory",
+            "requirement": 32,
+            "description": "Ensure at least 32 GiB of installed memory."
+        }
+    ]
+}

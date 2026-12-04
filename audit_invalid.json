@@ -1,0 +1,11 @@
+{
+    "audit_id": "invalid-audit",
+    "audit_description": "Test unsupported GPU check.",
+    "checks": [
+        {
+            "type": "gpu",
+            "requirement": 4,
+            "description": "Check GPU requirements."
+        }
+    ]
+}

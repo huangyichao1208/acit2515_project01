@@ -1,0 +1,70 @@
+{
+    "audit_id": "host-baseline",
+    "hosts": [
+        {
+            "name": "loopback",
+            "url": "http://127.0.0.1:5000",
+            "result": "PASS",
+            "checks": [
+                {
+                    "description": "Ensure at least 20 GiB of free space on the system drive.",
+                    "measured": 34.84611892700195,
+                    "name": "Disk Space",
+                    "passed": true,
+                    "requirement": 20
+                },
+                {
+                    "description": "Ensure at least 8 GiB of installed memory.",
+                    "measured": 8.0,
+                    "name": "Memory",
+                    "passed": true,
+                    "requirement": 8
+                },
+                {
+                    "description": "Ensure at least 4 logical CPUs are available.",
+                    "measured": 8,
+                    "name": "CPUs",
+                    "passed": true,
+                    "requirement": 4
+                }
+            ],
+            "error": null
+        },
+        {
+            "name": "localhost",
+            "url": "http://localhost:5000",
+            "result": "PASS",
+            "checks": [
+                {
+                    "description": "Ensure at least 20 GiB of free space on the system drive.",
+                    "measured": 34.84611892700195,
+                    "name": "Disk Space",
+                    "passed": true,
+                    "requirement": 20
+                },
+                {
+                    "description": "Ensure at least 8 GiB of installed memory.",
+                    "measured": 8.0,
+                    "name": "Memory",
+                    "passed": true,
+                    "requirement": 8
+                },
+                {
+                    "description": "Ensure at least 4 logical CPUs are available.",
+                    "measured": 8,
+                    "name": "CPUs",
+                    "passed": true,
+                    "requirement": 4
+                }
+            ],
+            "error": null
+        },
+        {
+            "name": "offline",
+            "url": "http://127.0.0.1:5001",
+            "result": "CONNECTION ERROR",
+            "checks": [],
+            "error": "[Errno 61] Connection refused"
+        }
+    ]
+}

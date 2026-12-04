@@ -1,0 +1,14 @@
+[
+    {
+        "name": "loopback",
+        "url": "http://127.0.0.1:5000"
+    },
+    {
+        "name": "localhost",
+        "url": "http://localhost:5000"
+    },
+    {
+        "name": "offline",
+        "url": "http://127.0.0.1:5001"
+    }
+]
