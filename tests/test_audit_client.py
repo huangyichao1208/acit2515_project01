@@ -167,6 +167,75 @@ def test_main_displays_and_writes_results(tmp_path, monkeypatch, capsys):
     # TODO: Read the results file and assert audit_id, host names, URLs, and order.
     # TODO: Assert each host's audit URL and the definition were sent.
     # pytest.fail("Complete this test.")
+    definition_path = tmp_path / "definition.json"
+    hosts_path = tmp_path / "hosts.json"
+    output_path = tmp_path / "results.json"
+
+    hosts = [
+        HOST,
+        {"name": "web02", "url": "http://web02.test:5000"}
+    ]
+
+    definition_path.write_text(json.dumps(DEFINITION))
+    hosts_path.write_text(json.dumps(hosts))
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "audit_client.py",
+            str(definition_path),
+            str(hosts_path),
+            str(output_path)
+        ]
+    )
+
+    received = []
+
+    def fake_post(url, json, timeout):
+        received.append({
+            "url": url,
+            "json": json,
+            "timeout": timeout
+        })
+
+        return FakeResponse(
+            200,
+            {"checks": [FAILED_CHECK], "passed": False}
+        )
+
+    monkeypatch.setattr(audit_client.httpx, "post", fake_post)
+
+    audit_client.main()
+
+    captured = capsys.readouterr()
+
+    assert "web01 (http://web01.test:5000): FAIL" in captured.out
+    assert "web02 (http://web02.test:5000): FAIL" in captured.out
+    assert captured.out.count(
+        "  CPUs: measured 2.0, required 4 - FAIL"
+    ) == 2
+
+    with open(output_path, "r", encoding="utf-8") as f:
+        saved = json.load(f)
+
+    assert saved["audit_id"] == DEFINITION["audit_id"]
+
+    assert len(saved["hosts"]) == 2
+
+    assert saved["hosts"][0]["name"] == hosts[0]["name"]
+    assert saved["hosts"][0]["url"] == hosts[0]["url"]
+
+    assert saved["hosts"][1]["name"] == hosts[1]["name"]
+    assert saved["hosts"][1]["url"] == hosts[1]["url"]
+
+    assert len(received) == 2
+
+    assert received[0]["url"] == hosts[0]["url"] + "/api/audit"
+    assert received[1]["url"] == hosts[1]["url"] + "/api/audit"
+
+    assert received[0]["json"] == DEFINITION
+    assert received[1]["json"] == DEFINITION
 
 
 def test_main_usage(monkeypatch, capsys):
@@ -176,3 +245,16 @@ def test_main_usage(monkeypatch, capsys):
     # TODO: Act by calling audit_client.main().
     # TODO: Assert the output includes "Usage:" and "audit_client.py".
     # pytest.fail("Complete this test.")
+    monkeypatch.setattr(sys, "argv", ["audit_client.py"])
+
+    def fake_post(*args, **kwargs):
+        pytest.fail("HTTP request should not be made")
+
+    monkeypatch.setattr(audit_client.httpx, "post", fake_post)
+
+    audit_client.main()
+
+    captured = capsys.readouterr()
+
+    assert "Usage:" in captured.out
+    assert "audit_client.py" in captured.out
