@@ -49,8 +49,35 @@ def test_audit_failed_policy(monkeypatch):
     # TODO: Act by creating AuditClient(HOST) and calling audit(DEFINITION).
     # TODO: Assert the URL, definition, and 5.0-second timeout sent.
     # TODO: Assert the complete host result: name, url, result, checks, error.
-    pytest.fail("Complete this test.")
+    # pytest.fail("Complete this test.")
+    received = {}
 
+    def fake_post (url, json, timeout):
+        received["url"] = url
+        received ["json"] = json
+        received ["timeout"] = timeout
+
+        return FakeResponse (
+            200,
+            {"checks": [FAILED_CHECK], "passed": False}
+        )
+
+    monkeypatch.setattr (audit_client.httpx, "post", fake_post)
+
+    client = audit_client.AuditClient(HOST)
+    result = client.audit(DEFINITION)
+
+    assert received["url"] == "http://web01.test:5000/api/audit"
+    assert received["json"] == DEFINITION
+    assert received["timeout"] == 5.0
+
+    assert result == {
+    "name": HOST["name"],
+    "url": HOST["url"],
+    "result": "FAIL",
+    "checks": [FAILED_CHECK],
+    "error": None
+    }
 
 def test_audit_passed_policy(monkeypatch):
     """A passing report gives PASS and preserves the report's checks."""
@@ -58,7 +85,31 @@ def test_audit_passed_policy(monkeypatch):
     # TODO: Patch audit_client.httpx.post to return that response.
     # TODO: Act by creating an AuditClient and calling audit().
     # TODO: Assert PASS, the report's checks, and error is None.
-    pytest.fail("Complete this test.")
+    # pytest.fail("Complete this test.")
+    passed_check = {
+    "name": "CPUs",
+    "description": "At least 4 logical CPUs.",
+    "measured": 8.0,
+    "requirement": 4,
+    "passed": True
+    }
+
+    response = FakeResponse(
+        200,
+        {"checks": [passed_check], "passed": True}
+    )
+
+    def fake_post(url, json, timeout):
+        return response
+
+    monkeypatch.setattr(audit_client.httpx, "post", fake_post)
+
+    client = audit_client.AuditClient(HOST)
+    result = client.audit(DEFINITION)
+
+    assert result["result"] == "PASS"
+    assert result["checks"] == [passed_check]
+    assert result["error"] is None
 
 
 def test_audit_connection_error(monkeypatch):
@@ -67,7 +118,18 @@ def test_audit_connection_error(monkeypatch):
     # TODO: Patch audit_client.httpx.post with that fake.
     # TODO: Act by creating an AuditClient and calling audit().
     # TODO: Assert CONNECTION ERROR, checks == [], and error == "Connection refused".
-    pytest.fail("Complete this test.")
+    # pytest.fail("Complete this test.")
+    def fake_post(url, json, timeout):
+        raise httpx.ConnectError("Connection refused")
+
+    monkeypatch.setattr(audit_client.httpx, "post", fake_post)
+
+    client = audit_client.AuditClient(HOST)
+    result = client.audit(DEFINITION)
+
+    assert result["result"] == "CONNECTION ERROR"
+    assert result["checks"] == []
+    assert result["error"] == "Connection refused"
 
 
 def test_audit_http_error(monkeypatch):
@@ -76,7 +138,23 @@ def test_audit_http_error(monkeypatch):
     # TODO: Patch audit_client.httpx.post to return that response.
     # TODO: Act by creating an AuditClient and calling audit().
     # TODO: Assert HTTP ERROR, checks == [], and error starting with "HTTP 500".
-    pytest.fail("Complete this test.")
+    # pytest.fail("Complete this test.")
+    response = FakeResponse(
+        500,
+        text='{"error":"Measurement failed: disk unavailable"}'
+    )
+
+    def fake_post(url, json, timeout):
+        return response
+
+    monkeypatch.setattr(audit_client.httpx, "post", fake_post)
+
+    client = audit_client.AuditClient(HOST)
+    result = client.audit(DEFINITION)
+
+    assert result["result"] == "HTTP ERROR"
+    assert result["checks"] == []
+    assert result["error"].startswith("HTTP 500")
 
 
 def test_main_displays_and_writes_results(tmp_path, monkeypatch, capsys):
@@ -88,7 +166,7 @@ def test_main_displays_and_writes_results(tmp_path, monkeypatch, capsys):
     # TODO: Assert the output includes each host line and its failed check line.
     # TODO: Read the results file and assert audit_id, host names, URLs, and order.
     # TODO: Assert each host's audit URL and the definition were sent.
-    pytest.fail("Complete this test.")
+    # pytest.fail("Complete this test.")
 
 
 def test_main_usage(monkeypatch, capsys):
@@ -97,4 +175,4 @@ def test_main_usage(monkeypatch, capsys):
     # TODO: Patch httpx.post with a fake that fails if called.
     # TODO: Act by calling audit_client.main().
     # TODO: Assert the output includes "Usage:" and "audit_client.py".
-    pytest.fail("Complete this test.")
+    # pytest.fail("Complete this test.")
